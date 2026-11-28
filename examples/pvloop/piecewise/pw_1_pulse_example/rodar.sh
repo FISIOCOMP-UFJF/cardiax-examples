@@ -1,7 +1,5 @@
 #!/bin/bash
-# cardiac_cycle -pw 1 (PV loop por fases, quase-estatico), 2 batimentos de 800 ms,
-# Ta(t) prescrita (Bestel). Todos os parametros do -pw escritos explicitamente.
-# Depois: python3 compara.py  (cardiax x referencia do pulse).
+
 set -e
 NUM_THREADS="${NUM_THREADS:-8}"
 cardiac_cycle -f malha_descarregada_dg0.xml -num_threads "$NUM_THREADS" \
