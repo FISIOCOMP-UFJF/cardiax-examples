@@ -1,9 +1,12 @@
 #!/bin/bash
-#malha descarregada, kappa 5e5, p_ED 1500/800, p_fill 1000/400, vazoes de enchimento 0.3745/0.1934
 set -e
+cd "$(dirname "$0")"
 NUM_THREADS="${NUM_THREADS:-6}"
+
 cardiac_cycle -f ./rodero_mesh_valve_plugs.xml -num_threads "$NUM_THREADS" \
-  -pw 1 \
-  -pwpds 750 -pwedplv 1500 -pwpla 1000 -pwpds_rv 400 -pwedprv 800 -pwpra 400 -pwfillrate 0.3745 -pwfillrate_rv 0.1934 \
-  > saida.log 2>&1
-echo "Simulacao concluida."
+  -c ToRORdLand -warmup 1 -warmup_lat 1 -warmup_cache ./warmup.dat \
+  -lam 1 -lamrate 1 -lamratemax 0 -lammin 0.5 -lammax 2 -tascale 9 -tm_endo 0.356 -tm_epi 0.355 \
+  -pw 1 -beats 2 -ecg ./leads.txt \
+  -pwpds 1500 -pwedplv 1500 -pwpla 1000 -pwpds_rv 800 -pwedprv 800 -pwpra 400 -pwfillrate 0.2546 -pwfillrate_rv 0.1308 \
+  > saida.log 2>&1 
+

@@ -1,0 +1,58 @@
+[problem]
+model = "monodomain"
+mesh  = "malha_pac2_um.xml"        # em micrometros
+
+[time]
+t_end     = 500.0     # ms
+dt        = 0.05      # ms
+dt_output = 1.0       # ms (frames e linhas do ECG)
+
+[numerics]
+ode_solver  = "ExplicitEuler"
+num_threads = 6
+
+[solver.petsc]
+ksp_type   = "cg"
+pc_type    = "ilu"
+ksp_rtol   = 1e-8
+ksp_atol   = 1e-12
+ksp_max_it = 1000
+
+[cell_model]
+name = "MS"           
+
+[physical]
+conductivity_type = "transversely_isotropic"
+sigma_f = 0.0002668   # mS/um = 2 x 0.0001334
+sigma_s = 0.0000352   # 2 x 0.0000176
+sigma_n = 0.0000352   # 2 x 0.0000176
+surface_to_volume = 0.14   # 1/um (= 1400 1/cm)
+
+[stimuli]
+tissue = [
+  { start = 0.0, duration = 2.0, value = 1.00, min = [10574.0, -42474.0, -2542.0], max = [16574.0, -36474.0, 3458.0] },
+  { start = 0.0, duration = 2.0, value = 1.00, min = [15254.0, -57475.0, -17379.0], max = [21254.0, -51475.0, -11379.0] },
+  { start = 0.0, duration = 2.0, value = 1.00, min = [27434.0, -52287.0, -46623.0], max = [33434.0, -46287.0, -40623.0] },
+  { start = 0.0, duration = 2.0, value = 1.00, min = [31924.0, -29116.0, -45662.0], max = [37924.0, -23116.0, -39662.0] },
+  { start = 0.0, duration = 2.0, value = 1.00, min = [50243.0, -50823.0, 5048.0], max = [56243.0, -44823.0, 11048.0] },
+  { start = 0.0, duration = 2.0, value = 1.00, min = [68886.0, -16728.0, -32501.0], max = [74886.0, -10728.0, -26501.0] },
+]
+
+[ecg]
+sigma_b = 20.0
+leads = [
+  { name = "LA_pac2", x = 128860.0, y = -4760.0, z = 174620.0 },
+  { name = "RA_pac2", x = -139380.0, y = -4510.0, z = 175110.0 },
+  { name = "LL_pac2", x = 101360.0, y = -42510.0, z = -181250.0 },
+  { name = "RL_pac2", x = -98280.0, y = -46840.0, z = -173110.0 },
+  { name = "V1_pac2", x = -23910.0, y = -78000.0, z = 29690.0 },
+  { name = "V2_pac2", x = 10060.0, y = -80880.0, z = 23290.0 },
+  { name = "V3_pac2", x = 35600.0, y = -84570.0, z = 8240.0 },
+  { name = "V4_pac2", x = 57240.0, y = -84290.0, z = -9140.0 },
+  { name = "V5_pac2", x = 128250.0, y = -49600.0, z = -250.0 },
+  { name = "V6_pac2", x = 138690.0, y = 18930.0, z = 24640.0 },
+]
+
+[output]
+filename = "output_monodominio"
+format   = "hdf5"
