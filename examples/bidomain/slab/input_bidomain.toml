@@ -1,0 +1,32 @@
+# Niederer slab, bidomain version of ../../monodomain/benchmark/input_monodomain.toml.
+# The harmonic means sigma_i*sigma_e/(sigma_i+sigma_e) are the 0.0001334 and 0.0000176
+# used by the monodomain, so both solvers should give close activation times.
+[problem]
+model = "bidomain"
+mesh  = "benchmark_slab_0p5mm.xml"
+
+[time]
+t_end     = 100.0     # ms
+dt        = 0.05      # ms
+dt_output = 1.0       # ms
+
+[numerics]
+ode_solver = "ExplicitEuler"
+theta      = 0.5
+rel_tol    = 1e-8
+
+[cell_model]
+name = "TT2"
+
+[physical]
+conductivity_type = "transversely_isotropic"
+sigma_if = 0.00017        # mS/um, intracellular
+sigma_is = 0.000019
+sigma_ef = 0.00062        # mS/um, extracellular
+sigma_es = 0.00024
+surface_to_volume = 0.14  # 1/um
+
+[stimuli]
+tissue = [
+  { start = 0.0, duration = 2.0, value = -50.0, min = [0, 0, 0], max = [1500, 1500, 1500] },
+]
