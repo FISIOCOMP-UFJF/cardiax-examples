@@ -1,24 +1,24 @@
-# Wedge transmural: efeito eletrotônico no APD
+# Transmural wedge: electrotonic effect on the APD
 
-Parede de 10 mm (x = 0 é o endocárdio) com o modelo TT2 e estímulo no endocárdio.
-As tags de `celltypes` são 0 = epi, 1 = M e 2 = endo.
+A 10 mm wall (x = 0 is the endocardium) with the TT2 cell model, stimulated at the endocardium.
+The `celltypes` tags are 0 = epi, 1 = M and 2 = endo.
 
-| Caso | Tipos celulares | APD em −70 mV (ms) |
+| Case | Cell types | APD at −70 mV (ms) |
 |---|---|---|
-| `wedge_m` | 100% M | 378 a 382 |
-| `wedge_hetero` | endo/M/epi = 20/60/20 | 295 a 369 |
-| `wedge_uncoupled` | os mesmos, sem acoplamento | 282 (endo), 378 (M), 287 (epi) |
+| `wedge_m` | 100% M | 378 to 382 |
+| `wedge_hetero` | endo/M/epi = 20/60/20 | 295 to 369 |
+| `wedge_uncoupled` | same as above, no coupling | 282 (endo), 378 (M), 287 (epi) |
 
-O acoplamento suaviza a transição de APD entre as regiões.
+Coupling smooths the APD transition between the regions.
 
-![APD em função de x](apd_esperado.png)
+![APD as a function of x](apd_wedge_expected.png)
 
-## Como rodar
+## How to run
 
-Com o `monodomain` no PATH e `h5py` e `matplotlib` instalados:
+With `monodomain` in the PATH, and `h5py` and `matplotlib` installed:
 
 ```bash
 ./run.sh
 ```
 
-O gráfico é salvo em `apd_wedge.png`.
+The plot is saved to `apd_wedge.png`.
