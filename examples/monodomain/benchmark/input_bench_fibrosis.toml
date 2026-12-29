@@ -1,0 +1,116 @@
+# ============================================================
+#  Monodomain solver input
+# ============================================================
+
+[problem]
+model = "monodomain"
+mesh  = "benchmark_slab_0p5mm.xml"
+
+# ------------------------------------------------------------
+#  Time integration
+#  (new block: monodomain is time-dependent, unlike poisson/eikonal)
+# ------------------------------------------------------------
+[time]
+t_end     = 100.0     # total simulated time [ms]
+dt        = 0.05      # time step [ms]
+dt_output = 1.0       # interval between saved frames [ms]
+
+# ------------------------------------------------------------
+#  Numerics: discretization + linear solver
+#  (same names/structure as poisson's [numerics])
+# ------------------------------------------------------------
+[solver]
+theta          = 0.5      # time-integration weight (0=explicit, 0.5=CN, 1=implicit)
+
+[solver.petsc]
+ksp_type   = "cg"
+pc_type    = "ilu"
+ksp_rtol   = 1e-8      # relative tolerance
+ksp_atol   = 1e-12     # absolute tolerance
+ksp_max_it = 1000      # max iterations
+
+# ------------------------------------------------------------
+#  Cell (ionic) model
+#  (new block: defines I_ion; monodomain-specific)
+# ------------------------------------------------------------
+[cell_model]
+name = "TT2"           # e.g. ToRORd | TT2 | FHN | mitchell_schaeffer
+Cm   = 1.0                # membrane capacitance [uF/cm^2]
+
+# ------------------------------------------------------------
+#  Physical: tissue conductivities
+#  (mirrors eikonal's conductivity_type + vel_f/vel_s/vel_n,
+#   here as conductivities sigma_f/sigma_s/sigma_n)
+# ------------------------------------------------------------
+[physical]
+conductivity_type = "transversely_isotropic"   # isotropic | transversely_isotropic | orthotropic
+
+sigma_f = 0.0001334        # fiber-direction conductivity [mS/cm]
+sigma_s = 0.0000176        # sheet-direction conductivity
+sigma_n = 0.0000176        # normal-direction conductivity
+
+beta = 1400.0              # surface-to-volume ratio [1/cm]
+
+# ------------------------------------------------------------
+#  Stimuli
+#  Each [[stimulus]] applies a current in a spatial box.
+#  Fields map directly from the mesh <stim .../> attributes.
+#  Coordinates are in the mesh's units (micrometers here).
+# ------------------------------------------------------------
+[stimuli]
+tissue = [
+  { start = 0.0,  duration = 2.0, value = -50.0, min = [0, 0, 0],   max = [1500, 1500, 1500] },
+]
+
+# add more stimuli freely
+# [[stimulus]]
+# start    = 5.0
+# duration = 2.0
+# value    = -50.0
+# x0 = 0.0
+# x1 = 1500.0
+# y0 = 0.0
+# y1 = 1500.0
+# z0 = 0.0
+# z1 = 1500.0
+
+[fibrosis]
+seed = 1508201274
+
+# Diffuse fibrosis examples
+#[[fibrosis.region]]
+#name        = "diffuse"
+#shape       = "box"
+#min         = [   0.0, 1500.0,  7000.0]
+#max         = [3000.0, 5500.0, 13000.0]
+#border_zone = 500.0
+#sigma_scale = [0.5, 0.3, 0.3]     # fibre conductivity halved, cross-fibre to 30%
+
+# Patchy
+#[[fibrosis.region]]
+#name           = "patchy"
+#shape          = "box"
+#min            = [   0.0, 1500.0,  7000.0]
+#max            = [3000.0, 5500.0, 13000.0]
+#border_zone    = 500.0
+#density        = 0.4              # 40% of the core elements become fibrotic
+#fibrotic_scale = 0.0              # fibrotic elements don't conduct (default, can be omitted)
+
+# 3. Both: blocked elements, and the surviving tissue conducts worse
+[[fibrosis.region]]
+name           = "infarct"
+shape          = "box"
+min            = [   0.0, 1500.0,  7000.0]
+max            = [3000.0, 5500.0, 13000.0]
+border_zone    = 500.0
+sigma_scale    = [0.5, 0.3, 0.3]  # surviving 60% conduct worse
+density        = 0.4              # 40% blocked
+fibrotic_scale = 0.0
+
+# ------------------------------------------------------------
+#  Output
+#  (same keys as poisson: filename + format; plus optional fields)
+# ------------------------------------------------------------
+[output]
+filename = "output_monodomain_fib"
+format   = "hdf5"     # hdf5 (+xdmf) | vtk
