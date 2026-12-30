@@ -1,0 +1,60 @@
+# Sepulveda, Roth and Wikswo (1989), Table 1: nominal anisotropy (10 and 4)
+[problem]
+model = "bidomain"
+mesh  = "quarter_disc.xml"
+
+[time]
+t_end     = 10.0      # ms, long enough to reach the steady state
+dt        = 0.05      # ms
+dt_output = 1.0       # ms
+
+[output]
+filename = "nominal_output"
+
+[numerics]
+ode_solver = "ExplicitEuler"
+theta      = 1.0      # with 1.0 the steady state does not depend on dt
+rel_tol    = 1e-10
+
+[solver.petsc]
+ksp_type     = "cg"            # parabolic problem (vm)
+pc_type      = "jacobi"
+ell_ksp_type = "preonly"       # elliptic problem (ve): direct solver, factored once
+ell_pc_type  = "cholesky"
+
+# Passive membrane: SODE is dv/dt = -2 v (v in mV, t in ms), a conductance of 2 mS/cm^2
+# with Cm = 1 uF/cm^2. The steady state depends only on beta/Rm, which is 200/200000 S/mm^3
+# in the paper (0.2 1/um with 0.5 mS/cm^2). Here it is 0.05 1/um with 2 mS/cm^2, the same.
+[cell_model]
+name = "SODE"
+
+# mS/um, the same numbers as in S/mm: i = intracellular, e = extracellular, f = x, s = y
+[physical]
+conductivity_type = "transversely_isotropic"
+sigma_if = 2e-4
+sigma_is = 2e-5
+sigma_ef = 8e-4
+sigma_es = 2e-4
+surface_to_volume = 0.05       # 1/um
+
+# Cathode of 4 mA/mm at the origin. The quadrant gets a quarter of it, 1 uA/um, on a single node
+# that owns h^2/4 = 156.25 um^2: value = -1 / 156.25 uA/um^3 = -6.4e9 uA/cm^3 (h = 25 um)
+[stimuli]
+extracellular = [
+  { start = 0.0, duration = 100.0, value = -6.4e9, min = [-1, -1, 0], max = [1, 1, 0] },
+]
+
+# ve = 0 on the arc of radius 20 mm. A region is a box, so the arc is covered by thin boxes.
+[bidomain]
+ground = [
+  { min = [19752,     0, 0], max = [20001,  3130, 0] },
+  { min = [19020,  3127, 0], max = [19755,  6182, 0] },
+  { min = [17819,  6179, 0], max = [19023,  9081, 0] },
+  { min = [16179,  9078, 0], max = [17822, 11757, 0] },
+  { min = [14141, 11754, 0], max = [16182, 14144, 0] },
+  { min = [11754, 14141, 0], max = [14144, 16182, 0] },
+  { min = [ 9078, 16179, 0], max = [11757, 17822, 0] },
+  { min = [ 6179, 17819, 0], max = [ 9081, 19023, 0] },
+  { min = [ 3127, 19020, 0], max = [ 6182, 19755, 0] },
+  { min = [    0, 19752, 0], max = [ 3130, 20001, 0] },
+]
